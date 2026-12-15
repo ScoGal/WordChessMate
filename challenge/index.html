@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word ChessMate Challenge</title>
+  <style>
+    :root {
+      --bg: #0D0F12;
+      --card: #121417;
+      --accent: #EAB308;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: rgba(234, 179, 8, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.14);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0D0F12;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .meta {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0D0F12;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">Shared Word Challenge</div>
+    <h1>Opening Word ChessMate</h1>
+    <p id="statusText">Forwarding your challenge details and shared word to the app...</p>
+    <a id="openAppBtn" class="btn" href="#">Open Word ChessMate</a>
+    <div id="debugUri" class="meta"></div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+
+      // Normalize "w" to "word" if needed while preserving every other parameter
+      if (!params.get("word") && params.get("w")) {
+        params.set("word", params.get("w"));
+      }
+
+      const queryString = params.toString();
+      const customSchemeUrl = queryString
+        ? `wordchessmate://challenge?${queryString}`
+        : "wordchessmate://challenge";
+
+      // Android intent URI preserves all query params and falls back cleanly to this page
+      const fallbackUrl = encodeURIComponent(window.location.href);
+      const pathAndQuery = queryString ? `challenge?${queryString}` : "challenge";
+      const androidIntentUrl =
+        `intent://${pathAndQuery}#Intent;scheme=wordchessmate;package=com.scogal.wordchessmate;S.browser_fallback_url=${fallbackUrl};end`;
+
+      const isAndroid = /Android/i.test(navigator.userAgent || "");
+      const primaryLaunchUrl = isAndroid ? androidIntentUrl : customSchemeUrl;
+
+      const btn = document.getElementById("openAppBtn");
+      const debugEl = document.getElementById("debugUri");
+      const statusEl = document.getElementById("statusText");
+
+      btn.href = customSchemeUrl;
+      debugEl.textContent = customSchemeUrl;
+
+      if (params.get("p1")) {
+        statusEl.textContent = `Launching shared-word challenge from ${params.get("p1")}...`;
+      }
+
+      window.setTimeout(function () {
+        try {
+          window.location.replace(primaryLaunchUrl);
+        } catch (err) {
+          window.location.href = customSchemeUrl;
+        }
+      }, 120);
+    })();
+  </script>
+</body>
+</html>
